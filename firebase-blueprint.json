@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "A NAKHSH Armenian carpet-patterned garment or collectible rug with ornament provenance and Karin YouTube performance metadata.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Unique product passport code such as NKH-101.",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Product name in Armenian.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category in Armenian.",
+          "enum": [
+            "Վերարկուներ և ժակետներ",
+            "Զգեստներ",
+            "Տրիկոտաժ և շալեր",
+            "Գորգեր"
+          ]
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in Armenian Drams (AMD)."
+        },
+        "image": {
+          "type": "string",
+          "description": "Image path, HTTPS URL, or compressed JPEG data URI.",
+          "maxLength": 450000
+        },
+        "material": {
+          "type": "string",
+          "description": "Fabric or wool composition.",
+          "maxLength": 200
+        },
+        "colorTone": {
+          "type": "string",
+          "description": "Color tone description.",
+          "maxLength": 160
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available sizes or dimensions (1 to 12 items)."
+        },
+        "tag": {
+          "type": "string",
+          "description": "Optional editorial tag.",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Product description.",
+          "maxLength": 1500
+        },
+        "origin": {
+          "type": "object",
+          "description": "Armenian ornament provenance metadata.",
+          "properties": {
+            "motifId": {
+              "type": "string",
+              "enum": [
+                "arevagorg",
+                "kenats",
+                "khachadzev",
+                "khoranagorg",
+                "meghvabuyn",
+                "proshaberd",
+                "lori_pambak"
+              ]
+            },
+            "motifName": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "armenianName": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "region": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "era": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "dyeOrigin": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "symbolism": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "history": {
+              "type": "string",
+              "maxLength": 1200
+            },
+            "weavingTechnique": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "melody": {
+          "type": "object",
+          "description": "Matching regional KARIN Folk Dance and Song Group YouTube video.",
+          "properties": {
+            "youtubeId": {
+              "type": "string",
+              "minLength": 11,
+              "maxLength": 11,
+              "pattern": "^[A-Za-z0-9_-]{11}$"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "channelName": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "region": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified owner who created or updated the item.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp."
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "category",
+        "price",
+        "image",
+        "material",
+        "colorTone",
+        "sizes",
+        "description",
+        "origin",
+        "melody",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomSketch": {
+      "title": "CustomSketch",
+      "description": "A customer hand-drawn Armenian motif sketch linked to a chosen garment/accessory and motif reference, stored securely for the NAKHSH owner.",
+      "type": "object",
+      "properties": {
+        "sketchId": {
+          "type": "string",
+          "description": "Unique sketch document ID.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "itemType": {
+          "type": "string",
+          "description": "Chosen item type in Armenian.",
+          "enum": ["Պայուսակ", "Գլխարկ", "Շոր", "Շալ"]
+        },
+        "motifId": {
+          "type": "string",
+          "enum": [
+            "arevagorg",
+            "kenats",
+            "khachadzev",
+            "khoranagorg",
+            "meghvabuyn",
+            "proshaberd",
+            "lori_pambak"
+          ]
+        },
+        "motifName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerContact": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "sketchImage": {
+          "type": "string",
+          "description": "Compressed PNG/JPEG/WEBP data URL of the customer's hand-drawn motif.",
+          "maxLength": 350000
+        },
+        "deliveryChannel": {
+          "type": "string",
+          "enum": ["studio", "gmail_api"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sketchId",
+        "itemType",
+        "motifId",
+        "motifName",
+        "customerName",
+        "customerContact",
+        "note",
+        "sketchImage",
+        "deliveryChannel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartOrder": {
+      "title": "CartOrder",
+      "description": "A customer storefront purchase order placed from the shopping cart, stored securely for the NAKHSH owner.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Unique cart order document ID.",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^[+0-9\\s()-]{6,24}$"
+        },
+        "customerAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "items": {
+          "type": "array",
+          "description": "Purchased storefront items (1 to 20 line items)."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Order total in Armenian Drams (AMD)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "items",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/catalogItems/{itemId}": {
+      "schema": "CatalogItem",
+      "description": "Publicly readable storefront catalog items, writable exclusively by the verified NAKHSH owner."
+    },
+    "/customSketches/{sketchId}": {
+      "schema": "CustomSketch",
+      "description": "Customer hand-drawn motif requests; create-only for visitors and strictly owner-only read, update, and delete."
+    },
+    "/cartOrders/{orderId}": {
+      "schema": "CartOrder",
+      "description": "Customer cart checkout orders; create-only for visitors and strictly owner-only read, update, and delete."
+    }
+  }
+}

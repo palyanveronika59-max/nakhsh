@@ -1,0 +1,6 @@
+{
+  "name": "GORG ATELIER",
+  "description": "Бренд одежды и коллекционных ковров с национальными армянскими узорами в оттенках бургунди. Поиск происхождения орнамента по коду товара с музыкальным сопровождением.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

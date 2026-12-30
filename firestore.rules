@@ -1,0 +1,280 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'palyanveronika59@gmail.com';
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'Վերարկուներ և ժակետներ',
+        'Զգեստներ',
+        'Տրիկոտաժ և շալեր',
+        'Գորգեր'
+      ];
+    }
+
+    function isValidMotifId(motifId) {
+      return motifId is string && motifId in [
+        'arevagorg',
+        'kenats',
+        'khachadzev',
+        'khoranagorg',
+        'meghvabuyn',
+        'proshaberd',
+        'lori_pambak'
+      ];
+    }
+
+    function isValidSafeImage(img) {
+      return img is string && img.size() <= 450000 && (
+        img == ''
+        || (img.matches('^/[a-zA-Z0-9._/\\-]+$') && !img.matches('.*\\.\\..*'))
+        || img.matches('^https://[^\\s"\'<>]+$')
+        || img.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
+    function isValidOrigin(origin) {
+      return origin is map
+        && origin.keys().hasAll([
+          'motifId', 'motifName', 'armenianName', 'region', 'era',
+          'dyeOrigin', 'symbolism', 'history', 'weavingTechnique'
+        ])
+        && origin.keys().hasOnly([
+          'motifId', 'motifName', 'armenianName', 'region', 'era',
+          'dyeOrigin', 'symbolism', 'history', 'weavingTechnique'
+        ])
+        && isValidMotifId(origin.motifId)
+        && origin.motifName is string && origin.motifName.size() >= 1 && origin.motifName.size() <= 160
+        && origin.armenianName is string && origin.armenianName.size() >= 1 && origin.armenianName.size() <= 100
+        && origin.region is string && origin.region.size() >= 1 && origin.region.size() <= 160
+        && origin.era is string && origin.era.size() >= 1 && origin.era.size() <= 100
+        && origin.dyeOrigin is string && origin.dyeOrigin.size() >= 1 && origin.dyeOrigin.size() <= 300
+        && origin.symbolism is string && origin.symbolism.size() >= 1 && origin.symbolism.size() <= 1000
+        && origin.history is string && origin.history.size() >= 1 && origin.history.size() <= 1200
+        && origin.weavingTechnique is string && origin.weavingTechnique.size() >= 1 && origin.weavingTechnique.size() <= 300;
+    }
+
+    function isValidMelody(melody) {
+      return melody is map
+        && melody.keys().hasAll(['youtubeId', 'title', 'channelName', 'region'])
+        && melody.keys().hasOnly(['youtubeId', 'title', 'channelName', 'region'])
+        && melody.youtubeId is string && melody.youtubeId.matches('^[a-zA-Z0-9_\\-]{11}$')
+        && melody.title is string && melody.title.size() >= 1 && melody.title.size() <= 200
+        && melody.channelName is string && melody.channelName.size() >= 1 && melody.channelName.size() <= 160
+        && melody.region is string && melody.region.size() >= 1 && melody.region.size() <= 160;
+    }
+
+    function isValidCatalogItem(data) {
+      return data is map
+        && data.keys().hasAll([
+          'code', 'name', 'category', 'price', 'image', 'material',
+          'colorTone', 'sizes', 'description', 'origin', 'melody',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'name', 'category', 'price', 'image', 'material',
+          'colorTone', 'sizes', 'tag', 'description', 'origin', 'melody',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 24 && data.code.matches('^[A-Z0-9-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidCategory(data.category)
+        && data.price is int && data.price >= 100 && data.price <= 100000000
+        && isValidSafeImage(data.image)
+        && data.material is string && data.material.size() >= 1 && data.material.size() <= 200
+        && data.colorTone is string && data.colorTone.size() >= 1 && data.colorTone.size() <= 160
+        && data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 12 && data.sizes[0] is string && data.sizes[0].size() >= 1 && data.sizes[0].size() <= 60
+        && (!('tag' in data) || (data.tag is string && data.tag.size() <= 80))
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 1500
+        && isValidOrigin(data.origin)
+        && isValidMelody(data.melody)
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Storefront Catalog: public read, strictly owner-only write
+    match /catalogItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(itemId)
+        && isValidCatalogItem(incoming())
+        && incoming().code == itemId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(itemId)
+        && isValidCatalogItem(incoming())
+        && incoming().code == itemId
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'price', 'image', 'material',
+          'colorTone', 'sizes', 'tag', 'description', 'origin', 'melody',
+          'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    function isValidSketchItemType(itemType) {
+      return itemType is string && itemType in [
+        'Պայուսակ',
+        'Գլխարկ',
+        'Շոր',
+        'Շալ'
+      ];
+    }
+
+    function isValidSketchImageDataUrl(img) {
+      return img is string
+        && img.size() >= 40
+        && img.size() <= 350000
+        && img.matches('^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$');
+    }
+
+    function isValidCustomSketch(data) {
+      return data is map
+        && data.keys().hasAll([
+          'sketchId', 'itemType', 'motifId', 'motifName',
+          'customerName', 'customerContact', 'note', 'sketchImage',
+          'deliveryChannel', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sketchId', 'itemType', 'motifId', 'motifName',
+          'customerName', 'customerContact', 'note', 'sketchImage',
+          'deliveryChannel', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.sketchId)
+        && data.sketchId.size() >= 4
+        && data.sketchId.size() <= 64
+        && isValidSketchItemType(data.itemType)
+        && isValidMotifId(data.motifId)
+        && data.motifName is string && data.motifName.size() >= 1 && data.motifName.size() <= 160
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerContact is string && data.customerContact.size() >= 3 && data.customerContact.size() <= 160
+        && data.note is string && data.note.size() <= 800
+        && isValidSketchImageDataUrl(data.sketchImage)
+        && data.deliveryChannel is string && data.deliveryChannel in ['studio', 'gmail_api']
+        && data.status is string && data.status in ['new', 'reviewed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Customer Hand-Drawn Motif Sketches: create-only for customers, strictly owner-only read/manage (PII protection)
+    match /customSketches/{sketchId} {
+      allow get: if isAdmin() && isValidId(sketchId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(sketchId)
+        && isValidCustomSketch(incoming())
+        && incoming().sketchId == sketchId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(sketchId)
+        && isValidCustomSketch(incoming())
+        && incoming().sketchId == sketchId
+        && incoming().sketchId == existing().sketchId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'deliveryChannel', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(sketchId);
+    }
+
+    function isValidCartOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['code', 'name', 'size', 'quantity', 'price', 'image'])
+        && item.keys().hasOnly(['code', 'name', 'size', 'quantity', 'price', 'image'])
+        && item.code is string && item.code.size() >= 2 && item.code.size() <= 24 && item.code.matches('^[A-Z0-9-]+$')
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 120
+        && item.size is string && item.size.size() >= 1 && item.size.size() <= 60
+        && item.quantity is int && item.quantity >= 1 && item.quantity <= 99
+        && item.price is int && item.price >= 100 && item.price <= 100000000
+        && isValidSafeImage(item.image);
+    }
+
+    function isValidCartOrder(data) {
+      return data is map
+        && data.keys().hasAll([
+          'orderId', 'customerName', 'customerPhone', 'customerAddress',
+          'items', 'totalAmount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'customerName', 'customerPhone', 'customerAddress',
+          'items', 'totalAmount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.orderId)
+        && data.orderId.size() >= 4
+        && data.orderId.size() <= 64
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 24 && data.customerPhone.matches('^[+0-9\\s()-]{6,24}$')
+        && data.customerAddress is string && data.customerAddress.size() <= 200
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20 && isValidCartOrderItem(data.items[0])
+        && data.totalAmount is int && data.totalAmount >= 100 && data.totalAmount <= 2000000000
+        && data.status is string && data.status in ['new', 'reviewed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Storefront Cart Orders: create-only for customers, strictly owner-only read/manage (PII protection)
+    match /cartOrders/{orderId} {
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(orderId)
+        && isValidCartOrder(incoming())
+        && incoming().orderId == orderId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidCartOrder(incoming())
+        && incoming().orderId == orderId
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}
