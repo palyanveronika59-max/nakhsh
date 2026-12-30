@@ -140,7 +140,7 @@ export function CartDrawer({
                     Շնորհակալություն պատվերի համար։ Մենք կուղարկենք վճարման (MyAmeria) և
                     առաքման տվյալները{' '}
                     <span className="text-[#EFE4CE] font-mono">{customerPhone}</span>{' '}
-                    համարով (WhatsApp կամ զանգով)։
+                    համարով (WhatsApp, Viber կամ զանգով)։
                   </p>
                   <button
                     type="button"
