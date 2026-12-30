@@ -137,10 +137,10 @@ export function CartDrawer({
                     Պատվերը {confirmedOrderId} հաստատված է
                   </h3>
                   <p className="text-sm text-[#B8ACA0] leading-relaxed">
-                    Շնորհակալություն NAKHSH արհեստանոց դիմելու համար։ Վարպետը կկապվի ձեզ
-                    հետ{' '}
+                    Շնորհակալություն պատվերի համար։ Մենք կուղարկենք վճարման (MyAmeria) և
+                    առաքման տվյալները{' '}
                     <span className="text-[#EFE4CE] font-mono">{customerPhone}</span>{' '}
-                    հեռախոսահամարով՝ առաքման և չափման մանրամասները համաձայնեցնելու համար։
+                    համարով (WhatsApp կամ զանգով)։
                   </p>
                   <button
                     type="button"

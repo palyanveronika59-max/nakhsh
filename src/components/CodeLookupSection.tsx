@@ -50,7 +50,7 @@ export function CodeLookupSection({
     const found = findProductByCode(raw, items);
     if (!found) {
       setErrorText(
-        'Այս կոդով նմուշ չի գտնվել արհեստանոցի արխիվում։ Փորձեք ստորև նշված կոդերից մեկը՝ օրինակ NKH-101 կամ NKH-308։'
+        'Կոդը չգտնվեց։ Փորձեք օրինակ՝ NKH-101։'
       );
       return;
     }
@@ -74,15 +74,13 @@ export function CodeLookupSection({
       <div className="px-4 sm:px-10">
         <div className="max-w-3xl">
           <p className="text-[10px] sm:text-xs font-medium tracking-widest uppercase text-[#949873]">
-            Ապրանքի անձնագիր · Նախշի ծագումը և «Կարին» համույթի YouTube երաժշտությունը
+            Կոդով որոնում
           </p>
-          <h2 className="mt-1.5 sm:mt-3 font-serif text-xl sm:text-4xl md:text-5xl font-medium text-[#EFE4CE] leading-tight">
-            Մուտքագրեք ապրանքի կոդը՝ նախշի պատմությունը բացահայտելու համար
+          <h2 className="mt-1 sm:mt-2 font-serif text-xl sm:text-4xl font-medium text-[#EFE4CE] leading-tight">
+            Մուտքագրեք ապրանքի կոդը
           </h2>
-          <p className="mt-2 sm:mt-4 text-xs sm:text-base text-[#B8ACA0] leading-snug sm:leading-relaxed max-w-2xl">
-            NAKHSH-ի յուրաքանչյուր նմուշ ունի իր անհատական կոդը։ Մուտքագրեք կոդը պիտակից կամ
-            ընտրեք նմուշ՝ կտեսնեք ապրանքի տվյալները, գորգի նախշի տարածաշրջանը և
-            ավտոմատ կմիանա հենց նույն երկրամասի պարն ու երգը «Կարին» համույթի YouTube ալիքից։
+          <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-sm text-[#B8ACA0]">
+            Նախշի ծագումն ու «Կարին» համույթի երաժշտությունը։
           </p>
         </div>
 
@@ -113,13 +111,13 @@ export function CodeLookupSection({
             type="submit"
             className="px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-xl bg-[#7C1524] hover:bg-[#961A2C] text-[#EFE4CE] font-medium text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#949873]"
           >
-            Գտնել նմուշը
+            Գտնել
           </button>
         </form>
 
         {/* Quick Select Codes */}
         <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span className="text-[10px] sm:text-xs text-[#B8ACA0] mr-1">Հավաքածուի կոդերը.</span>
+          <span className="text-[10px] sm:text-xs text-[#B8ACA0] mr-1">Կոդեր.</span>
           {items.map((item) => {
             const active = selectedProduct?.code === item.code;
             return (
@@ -271,33 +269,22 @@ export function CodeLookupSection({
                     </div>
                   </div>
 
-                  <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-xs sm:text-sm leading-snug sm:leading-relaxed text-[#EFE4CE]">
-                    <div>
-                      <h5 className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#949873] mb-1">
-                        Նախշի խորհրդանիշը
-                      </h5>
-                      <p className="text-[#B8ACA0]">{selectedProduct.origin.symbolism}</p>
-                    </div>
-                    <div>
-                      <h5 className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#949873] mb-1">
-                        Պատմական համատեքստ
-                      </h5>
-                      <p className="text-[#B8ACA0]">{selectedProduct.origin.history}</p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 pt-1 sm:pt-2">
+                  <div className="mt-4 sm:mt-5 space-y-3 text-xs sm:text-sm leading-snug sm:leading-relaxed text-[#EFE4CE]">
+                    <p className="text-[#B8ACA0]">{selectedProduct.origin.symbolism}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 pt-1">
                       <div className="p-2.5 sm:p-3.5 rounded-xl bg-black/28 border border-[#EFE4CE]/12">
-                        <div className="text-[10px] sm:text-xs text-[#949873] font-medium mb-0.5 sm:mb-1">
-                          Բնական ներկանյութ
+                        <div className="text-[10px] sm:text-xs text-[#949873] font-medium mb-0.5">
+                          Ներկանյութ
                         </div>
-                        <div className="text-[11px] sm:text-xs text-[#B8ACA0] leading-snug sm:leading-relaxed">
+                        <div className="text-[11px] sm:text-xs text-[#B8ACA0]">
                           {selectedProduct.origin.dyeOrigin}
                         </div>
                       </div>
                       <div className="p-2.5 sm:p-3.5 rounded-xl bg-black/28 border border-[#EFE4CE]/12">
-                        <div className="text-[10px] sm:text-xs text-[#949873] font-medium mb-0.5 sm:mb-1">
-                          Գործվածքի տեխնիկա
+                        <div className="text-[10px] sm:text-xs text-[#949873] font-medium mb-0.5">
+                          Տեխնիկա
                         </div>
-                        <div className="text-[11px] sm:text-xs text-[#B8ACA0] leading-snug sm:leading-relaxed">
+                        <div className="text-[11px] sm:text-xs text-[#B8ACA0]">
                           {selectedProduct.origin.weavingTechnique}
                         </div>
                       </div>
@@ -334,7 +321,7 @@ export function CodeLookupSection({
                           rel="noopener noreferrer"
                           className="text-[10px] sm:text-xs text-[#949873] hover:text-[#EFE4CE] inline-flex items-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap shrink-0"
                         >
-                          <span>Բացել YouTube-ում</span>
+                          <span>YouTube</span>
                           <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         </a>
                       </div>
@@ -364,19 +351,16 @@ export function CodeLookupSection({
               className="mt-5 sm:mt-10 p-4 sm:p-8 rounded-2xl border border-dashed border-[#EFE4CE]/22 bg-black/28 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6"
             >
               <div>
-                <h3 className="font-serif text-base sm:text-xl text-[#EFE4CE]">
-                  Ընտրեք կոդ հավաքածուից կամ մուտքագրեք ձեռքով
+                <h3 className="font-serif text-base sm:text-lg text-[#EFE4CE]">
+                  Ընտրեք կոդ կամ մուտքագրեք ձեռքով
                 </h3>
-                <p className="mt-1 text-xs sm:text-sm text-[#B8ACA0]">
-                  Կոդը հաստատելուց անմիջապես հետո կբացվի նմուշի անձնագիրը և ավտոմատ կմիանա «Կարին» համույթի YouTube կատարումը։
-                </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleLookup(items[0]?.code ?? 'NKH-101')}
                 className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-[#7C1524] hover:bg-[#961A2C] text-[#EFE4CE] font-medium text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                Բացել օրինակ՝ {items[0]?.code ?? 'NKH-101'}
+                Օրինակ՝ {items[0]?.code ?? 'NKH-101'}
               </button>
             </motion.div>
           )}

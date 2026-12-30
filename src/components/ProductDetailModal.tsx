@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X, ShoppingBag, Music2, ArrowRight } from 'lucide-react';
+import { X, ShoppingBag, Music2, ArrowRight, Ruler } from 'lucide-react';
 import { CatalogItem, sanitizeSafeImageUrl } from '../data/catalog';
 import { OrnamentVector } from './OrnamentVector';
 
@@ -20,10 +20,20 @@ export function ProductDetailModal({
   onInspectCodeAndPlay,
 }: ProductDetailModalProps) {
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+
+  const SIZE_GUIDE_ROWS = [
+    { size: 'XS', chest: '82–85', waist: '64–67', hips: '88–91' },
+    { size: 'S', chest: '86–89', waist: '68–71', hips: '92–95' },
+    { size: 'M', chest: '90–94', waist: '72–76', hips: '96–100' },
+    { size: 'L', chest: '95–99', waist: '77–81', hips: '101–105' },
+    { size: 'XL', chest: '100–105', waist: '82–87', hips: '106–111' },
+  ];
 
   useEffect(() => {
     if (item) {
       setSelectedSize(item.sizes[0] ?? '');
+      setShowSizeGuide(false);
     }
   }, [item]);
 
@@ -129,8 +139,22 @@ export function ProductDetailModal({
                 </div>
 
                 <div className="mt-4 sm:mt-6">
-                  <div className="text-[11px] sm:text-xs font-medium text-[#B8ACA0] mb-1.5 sm:mb-2">
-                    Չափս
+                  <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
+                    <div className="text-[11px] sm:text-xs font-medium text-[#B8ACA0]">
+                      Չափս
+                    </div>
+                    {item.category !== 'Գորգեր' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowSizeGuide((prev) => !prev)}
+                        className="inline-flex items-center gap-1 text-[10px] sm:text-xs text-[#949873] hover:text-[#EFE4CE] transition-colors cursor-pointer"
+                      >
+                        <Ruler className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                        <span className="underline underline-offset-2">
+                          Չափսերի աղյուսակ
+                        </span>
+                      </button>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2">
                     {item.sizes.map((size) => {
@@ -151,6 +175,56 @@ export function ProductDetailModal({
                       );
                     })}
                   </div>
+
+                  <AnimatePresence initial={false}>
+                    {showSizeGuide && item.category !== 'Գորգեր' && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-3 rounded-xl bg-black/50 border border-[#949873]/25 overflow-hidden">
+                          <table className="w-full text-[10px] sm:text-xs text-center border-collapse">
+                            <thead>
+                              <tr className="bg-[#949873]/12 text-[#949873] border-b border-[#949873]/20">
+                                <th className="py-1.5 px-2 font-medium text-left">Չափս</th>
+                                <th className="py-1.5 px-2 font-medium">Կուրծք</th>
+                                <th className="py-1.5 px-2 font-medium">Գոտկատեղ</th>
+                                <th className="py-1.5 px-2 font-medium">Կոնք</th>
+                              </tr>
+                            </thead>
+                            <tbody className="font-mono tabular-nums text-[#DFD2C3]">
+                              {SIZE_GUIDE_ROWS.map((row) => {
+                                const isSelected = selectedSize === row.size;
+                                return (
+                                  <tr
+                                    key={row.size}
+                                    className={`border-b border-[#949873]/10 last:border-b-0 ${
+                                      isSelected
+                                        ? 'bg-[#949873]/20 text-[#EFE4CE] font-semibold'
+                                        : ''
+                                    }`}
+                                  >
+                                    <td className="py-1.5 px-2 text-left text-[#949873]">
+                                      {row.size}
+                                    </td>
+                                    <td className="py-1.5 px-2">{row.chest}</td>
+                                    <td className="py-1.5 px-2">{row.waist}</td>
+                                    <td className="py-1.5 px-2">{row.hips}</td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                          <div className="px-2.5 py-1 text-[9px] sm:text-[10px] text-[#B8ACA0]/75 text-right border-t border-[#949873]/15">
+                            Չափումները՝ սմ
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -188,7 +262,7 @@ export function ProductDetailModal({
                   className="w-full py-2.5 sm:py-3 px-4 sm:px-5 rounded-lg bg-[#141414] hover:bg-[#1E1E1E] text-[#EFE4CE] border border-[#949873]/30 font-medium text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Music2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#949873]" />
-                  Նախշի ծագումը և «Կարին» համույթի երաժշտություն
+                  Նախշը և երաժշտությունը
                 </button>
               </div>
             </div>

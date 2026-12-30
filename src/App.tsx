@@ -12,6 +12,7 @@ import {
   ProductCategory,
   sanitizeProductCode,
   sanitizeSafeImageUrl,
+  THANK_YOU_CARPET_IMAGE,
   VISHAPAGORG_BACKDROP_IMAGE,
 } from './data/catalog';
 import {
@@ -36,9 +37,7 @@ import { CodeLookupSection } from './components/CodeLookupSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer, CartEntry } from './components/CartDrawer';
 import { OrnamentVector } from './components/OrnamentVector';
-import { QrCodeSection } from './components/QrCodeSection';
 import { AdminPanelModal } from './components/AdminPanelModal';
-import { CustomMotifStudio } from './components/CustomMotifStudio';
 import {
   ARMENIA_REGIONS,
   ArmeniaRegionId,
@@ -473,7 +472,7 @@ export default function App() {
               </span>
             </a>
 
-            {/* Zone 2: 5 Single-line Nav Links */}
+            {/* Zone 2: 3 Single-line Nav Links */}
             <nav
               aria-label="Հիմնական նավիգացիա"
               className="hidden md:flex items-center gap-6 text-sm text-[#B8ACA0]"
@@ -495,18 +494,6 @@ export default function App() {
                 className="hover:text-[#EFE4CE] transition-colors whitespace-nowrap shrink-0"
               >
                 Նախշեր
-              </a>
-              <a
-                href="#studio"
-                className="hover:text-[#EFE4CE] transition-colors whitespace-nowrap shrink-0"
-              >
-                Նկարել նախշ
-              </a>
-              <a
-                href="#qr"
-                className="hover:text-[#EFE4CE] transition-colors whitespace-nowrap shrink-0"
-              >
-                QR կոդ
               </a>
             </nav>
 
@@ -587,7 +574,7 @@ export default function App() {
                 <div className="flex items-center gap-2.5 sm:gap-3.5">
                   <BotanicalCrest className="w-9 h-9 sm:w-12 sm:h-12 text-[#EFE4CE] shrink-0" />
                   <div className="text-[10px] sm:text-xs tracking-wider uppercase text-[#EFE4CE]/80">
-                    Երևան · Հայկական գորգարվեստ և ազգային հագուստ
+                    Երևան · Հայկական նախշեր
                   </div>
                 </div>
 
@@ -596,29 +583,18 @@ export default function App() {
                     Հայոց գորգի շունչը հագուստի մեջ
                   </h1>
 
-                  <div className="mt-3 sm:mt-6">
-                    <p className="text-xs sm:text-lg font-medium text-[#EFE4CE]">
-                      Հայկական 7 արխիվային նախշեր
-                    </p>
-                    <div className="mt-1.5 mb-2.5 sm:mt-2.5 sm:mb-4 w-28 sm:w-44 border-t border-[#EFE4CE]/30" />
-                    <p className="text-[11px] sm:text-[15px] text-[#EFE4CE]/85 leading-snug sm:leading-relaxed max-w-lg">
-                      Արցախի, Սյունիքի, Շիրակի, Վայոց ձորի և Լոռի-Փամբակի հին
-                      գորգանախշերը՝ մուգ թավշյա և բուրգունդի կտավի վրա։ Մուտքագրեք
-                      ապրանքի կոդը՝ ծանոթանալու նախշի ծագմանն ու լսելու «Կարին» համույթի երաժշտությունը։
-                    </p>
-                  </div>
+                  <p className="mt-3 sm:mt-5 text-xs sm:text-base text-[#EFE4CE]/82 leading-snug sm:leading-relaxed max-w-md">
+                    7 արխիվային գորգանախշ՝ ժամանակակից հագուստի վրա։
+                  </p>
                 </div>
 
                 {/* Bottom Hero Action Row */}
-                <div className="pt-3 sm:pt-4 border-t border-[#EFE4CE]/18 flex flex-wrap items-center gap-2 sm:gap-5">
-                  <span className="text-[10px] sm:text-sm text-[#B8ACA0]">
-                    Որդան Կարմիր · «Կարին» համույթ
-                  </span>
+                <div className="pt-3 sm:pt-4 border-t border-[#EFE4CE]/18 flex flex-wrap items-center gap-2 sm:gap-4">
                   <a
                     href="#passport"
                     className="px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl border border-[#EFE4CE]/35 hover:border-[#EFE4CE] hover:bg-black/30 text-[11px] sm:text-sm font-medium text-[#EFE4CE] inline-flex items-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap"
                   >
-                    Մուտքագրել կոդը
+                    Կոդով որոնում
                     <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </a>
                   <a
@@ -652,11 +628,8 @@ export default function App() {
             <div className="px-4 sm:px-10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
                 <div>
-                  <p className="text-[10px] sm:text-xs font-medium tracking-widest uppercase text-[#949873]">
-                    Հավաքածու
-                  </p>
-                  <h2 className="mt-1 sm:mt-2 font-serif text-xl sm:text-4xl font-medium text-[#EFE4CE]">
-                    Հագուստ և հավաքածուական գորգեր
+                  <h2 className="font-serif text-xl sm:text-4xl font-medium text-[#EFE4CE]">
+                    Հագուստ և գորգեր
                   </h2>
                 </div>
 
@@ -856,18 +829,13 @@ export default function App() {
             <div className="relative z-10 px-4 sm:px-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-start">
               {/* Left Column: Intro + Interactive Armenia Map */}
               <div className="lg:col-span-6 space-y-4 sm:space-y-6">
-                <div className="space-y-2 sm:space-y-4">
+                <div className="space-y-1.5 sm:space-y-2.5">
                   <p className="text-[10px] sm:text-xs font-medium tracking-widest uppercase text-[#949873]">
-                    Որդան Կարմիր և տարածաշրջանային նախշեր
+                    Երկրամասեր
                   </p>
                   <h2 className="font-serif text-xl sm:text-4xl font-medium text-[#EFE4CE]">
-                    Հայկական գորգերի ավանդական նախշերը՝ ըստ երկրամասերի
+                    Նախշերի քարտեզ
                   </h2>
-                  <p className="text-xs sm:text-base text-[#B8ACA0] leading-snug sm:leading-relaxed">
-                    Յուրաքանչյուր նախշ կրում է իր տարածաշրջանի հիշողությունը՝ Արցախից և
-                    Սյունիքից մինչև Վայոց ձոր, Շիրակ և Լոռի-Փամբակ։ Սեղմեք քարտեզի
-                    որևէ շրջանի վրա՝ ընդգծելու տվյալ մարզի նախշերը։
-                  </p>
                 </div>
 
                 <ArmeniaRegionsMap
@@ -894,7 +862,7 @@ export default function App() {
                           )
                         </span>
                       ) : (
-                        <span>Ընտրեք նախշը՝ կառուցվածքն ու երկրամասը դիտելու համար.</span>
+                        <span>Ընտրեք նախշը.</span>
                       )}
                     </div>
                     {selectedMapRegion && (
@@ -967,7 +935,7 @@ export default function App() {
                       onClick={() => handleInspectCodeAndPlay(activeArchiveItem)}
                       className="pt-1 text-[11px] sm:text-xs text-[#949873] hover:text-[#EFE4CE] inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      Բացել ({activeArchiveItem.code}) և դիտել «Կարին» տեսանյութը
+                      Բացել ({activeArchiveItem.code})
                       <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     </button>
                   </div>
@@ -976,47 +944,39 @@ export default function App() {
             </div>
           </section>
 
-          {/* Atelier Story — 3-Column Dark Frosted Glass Band */}
+          {/* Thank You Note + Small Illustrated Armenian Carpet */}
           <section
-            id="atelier"
-            className="py-8 sm:py-16 md:py-20 border-t border-[#EFE4CE]/10 bg-transparent"
+            id="thanks"
+            className="py-10 sm:py-16 md:py-20 border-t border-[#EFE4CE]/10 bg-transparent"
           >
-            <div className="px-4 sm:px-10 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-8">
-              <div className="rounded-2xl bg-black/28 backdrop-blur-md border border-[#EFE4CE]/15 p-4 sm:p-6">
-                <h3 className="font-serif text-lg sm:text-2xl text-[#EFE4CE]">
-                  Արհեստանոց Երևանում
-                </h3>
-                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#B8ACA0] leading-snug sm:leading-relaxed">
-                  Աբովյան փողոց, 18։ Վերարկուների և ժակետների անհատական կար՝ ձեր տոհմական
-                  տարածաշրջանի արխիվային գորգանախշի ընտրությամբ։
-                </p>
-              </div>
-              <div className="rounded-2xl bg-black/28 backdrop-blur-md border border-[#EFE4CE]/15 p-4 sm:p-6">
-                <h3 className="font-serif text-lg sm:text-2xl text-[#EFE4CE]">
-                  Ջուլհակային արվեստ
-                </h3>
-                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#B8ACA0] leading-snug sm:leading-relaxed">
-                  Ժակարդային ժապավենները և խավավոր հատվածները ստեղծվում են բարձրլեռնային
-                  ոչխարի բրդից և թթենու մետաքսից՝ բնական ներկումով։
-                </p>
-              </div>
-              <div className="rounded-2xl bg-black/28 backdrop-blur-md border border-[#EFE4CE]/15 p-4 sm:p-6">
-                <h3 className="font-serif text-lg sm:text-2xl text-[#EFE4CE]">
-                  Նույնականացման կոդ
-                </h3>
-                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#B8ACA0] leading-snug sm:leading-relaxed">
-                  Յուրաքանչյուր նմուշ ուղեկցվում է մետաղական պիտակով և QR կոդով՝ նախշի
-                  ծագումնաբանությունը կայքում ստուգելու համար։
-                </p>
+            <div className="px-4 sm:px-10">
+              <div className="max-w-3xl mx-auto rounded-2xl bg-black/32 backdrop-blur-md border border-[#EFE4CE]/15 p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+                <div className="shrink-0 w-[124px] sm:w-[152px] rounded-xl overflow-hidden bg-[#120406] border border-[#EFE4CE]/15 p-1.5 shadow-xl">
+                  <img
+                    src={THANK_YOU_CARPET_IMAGE}
+                    alt="Հայկական գորգ՝ մուլտիպլիկացիոն ոճով"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto block rounded-lg object-contain"
+                  />
+                </div>
+
+                <div className="text-center sm:text-left space-y-2.5 sm:space-y-3.5 max-w-md">
+                  <p className="text-[10px] sm:text-xs font-medium tracking-widest uppercase text-[#949873]">
+                    Շնորհակալություն
+                  </p>
+                  <h2 className="font-serif text-xl sm:text-3xl font-medium text-[#EFE4CE] leading-snug">
+                    Շնորհակալ ենք մեզ հետ լինելու համար
+                  </h2>
+                  <p className="text-xs sm:text-base text-[#B8ACA0] leading-relaxed">
+                    Ձեր սերն ու վստահությունն են պահում հայկական նախշերի շունչը կենդանի։
+                  </p>
+                  <div className="pt-1 font-serif text-sm sm:text-base tracking-wide text-[#EFE4CE]/90">
+                    Սիրով՝ NAKHSH
+                  </div>
+                </div>
               </div>
             </div>
           </section>
-
-          {/* Section 4: Interactive Custom Motif Studio */}
-          <CustomMotifStudio />
-
-          {/* Section 5: Scannable QR Code */}
-          <QrCodeSection items={catalogItems} />
         </main>
 
         {/* Footer */}
@@ -1029,7 +989,7 @@ export default function App() {
                 className="w-6 h-6 sm:w-8 sm:h-8 object-contain rounded"
               />
               <span className="font-serif text-sm sm:text-base tracking-wider text-[#EFE4CE]">
-                NAKHSH · Հայկական նախշերի տուն
+                NAKHSH
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
@@ -1039,11 +999,8 @@ export default function App() {
               <a href="#collection" className="hover:text-[#EFE4CE] transition-colors">
                 Հավաքածու
               </a>
-              <a href="#studio" className="hover:text-[#EFE4CE] transition-colors">
-                Նկարել նախշ
-              </a>
-              <a href="#qr" className="hover:text-[#EFE4CE] transition-colors">
-                QR կոդ
+              <a href="#origins" className="hover:text-[#EFE4CE] transition-colors">
+                Նախշեր
               </a>
               {isOwner && (
                 <button

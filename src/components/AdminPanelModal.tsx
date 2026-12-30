@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  MessageCircle,
   Palette,
   Phone,
   Plus,
@@ -152,6 +153,24 @@ function itemToForm(item: CatalogItem): FormState {
   };
 }
 
+const WHATSAPP_NOTE_STORAGE_KEY = 'nakhsh_admin_whatsapp_payment_note';
+
+function normalizeWhatsAppPhone(raw: string): string | null {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.startsWith('374') && digits.length === 11) return digits;
+  if (digits.startsWith('0') && digits.length === 9) return `374${digits.slice(1)}`;
+  if (digits.length === 8) return `374${digits}`;
+  if (digits.length >= 9 && digits.length <= 15) return digits;
+  return null;
+}
+
+function buildWhatsAppUrl(phone: string, message: string): string | null {
+  const normalized = normalizeWhatsAppPhone(phone);
+  if (!normalized) return null;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}
+
 export function AdminPanelModal({
   isOpen,
   onClose,
@@ -198,6 +217,23 @@ export function AdminPanelModal({
   const [confirmDeleteCartOrderId, setConfirmDeleteCartOrderId] = useState<string | null>(null);
   const [previewSketch, setPreviewSketch] = useState<CustomSketchRecord | null>(null);
   const [sketchActionMsg, setSketchActionMsg] = useState<string | null>(null);
+  const [showWaSettings, setShowWaSettings] = useState(false);
+  const [waPaymentNote, setWaPaymentNote] = useState<string>(() => {
+    try {
+      return localStorage.getItem(WHATSAPP_NOTE_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+
+  const handleSaveWaNote = (value: string) => {
+    setWaPaymentNote(value);
+    try {
+      localStorage.setItem(WHATSAPP_NOTE_STORAGE_KEY, value);
+    } catch {
+      // Ignore storage errors (private browsing)
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -844,6 +880,39 @@ export function AdminPanelModal({
                       </div>
                     </div>
 
+                    {/* Local-Only WhatsApp MyAmeria Payment Template (never saved to GitHub/server) */}
+                    <div className="rounded-xl bg-[#09120D] border border-[#25D366]/30 p-3.5 sm:p-4 space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowWaSettings((prev) => !prev)}
+                        className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 text-xs font-medium text-[#EFE4CE]">
+                          <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                          <span>WhatsApp վճարման տեքստ (պահվում է միայն ձեր սարքում)</span>
+                        </div>
+                        <span className="text-[11px] text-[#949873] shrink-0">
+                          {showWaSettings ? 'Թաքցնել' : waPaymentNote ? 'Խմբագրել' : 'Կարգավորել'}
+                        </span>
+                      </button>
+
+                      {showWaSettings && (
+                        <div className="space-y-1.5 pt-1">
+                          <textarea
+                            rows={2}
+                            maxLength={400}
+                            value={waPaymentNote}
+                            onChange={(e) => handleSaveWaNote(e.target.value)}
+                            placeholder="Օրինակ՝ Վճարումը կարող եք կատարել MyAmeria-ով՝ +374 ... կամ այս հղումով։ Փոխանցելուց հետո ուղարկեք անդորրագիրը։"
+                            className="w-full px-3 py-2 rounded-lg bg-black border border-[#25D366]/35 text-xs text-[#EFE4CE] placeholder:text-[#B8ACA0]/45 focus:outline-none focus:border-[#25D366] resize-none"
+                          />
+                          <p className="text-[10px] text-[#B8ACA0]/80">
+                            Այս տեքստը պահվում է միայն ձեր բրաուզերում և չի հայտնվում կայքում կամ GitHub-ում։ Ամեն պատվերի «WhatsApp» կոճակն ավտոմատ կավելացնի այս տեքստը հաղորդագրության մեջ։
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
                     {/* Filter & Search Bar */}
                     <div className="flex flex-col gap-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1062,6 +1131,39 @@ export function AdminPanelModal({
                                 </ul>
 
                                 <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-[#949873]/15 mt-auto">
+                                  {(() => {
+                                    const itemsLines = order.items
+                                      .map(
+                                        (it) =>
+                                          `• ${it.name} (${it.size}) ×${it.quantity}`
+                                      )
+                                      .join('\n');
+                                    const waText = [
+                                      `Բարև ${order.customerName}, շնորհակալություն NAKHSH-ից պատվերի համար։`,
+                                      `Պատվերի կոդ՝ ${order.orderId}`,
+                                      itemsLines,
+                                      `Ընդամենը՝ ${order.totalAmount.toLocaleString('hy-AM')} ֏`,
+                                      waPaymentNote.trim() ||
+                                        'Վճարման տվյալները (MyAmeria)՝ ',
+                                    ].join('\n');
+                                    const waUrl = buildWhatsAppUrl(
+                                      order.customerPhone,
+                                      waText
+                                    );
+                                    if (!waUrl) return null;
+                                    return (
+                                      <a
+                                        href={waUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2.5 py-1.5 rounded bg-[#143321] hover:bg-[#1D472F] border border-[#25D366]/50 text-[11px] font-medium text-[#EFE4CE] inline-flex items-center gap-1 transition-colors"
+                                      >
+                                        <MessageCircle className="w-3 h-3 text-[#25D366]" />
+                                        <span>WhatsApp</span>
+                                      </a>
+                                    );
+                                  })()}
+
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1251,6 +1353,31 @@ export function AdminPanelModal({
                                     <span>PNG</span>
                                   </button>
                                 )}
+
+                                {(() => {
+                                  const waText = [
+                                    `Բարև ${sketch.customerName}, շնորհակալություն NAKHSH-ում պատվերի համար։`,
+                                    `Պատվերի կոդ՝ ${sketch.sketchId} (${sketch.itemType} · ${sketch.motifName})`,
+                                    waPaymentNote.trim() ||
+                                      'Վճարման տվյալները (MyAmeria)՝ ',
+                                  ].join('\n');
+                                  const waUrl = buildWhatsAppUrl(
+                                    sketch.customerContact,
+                                    waText
+                                  );
+                                  if (!waUrl) return null;
+                                  return (
+                                    <a
+                                      href={waUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-2.5 py-1.5 rounded bg-[#143321] hover:bg-[#1D472F] border border-[#25D366]/50 text-[11px] font-medium text-[#EFE4CE] inline-flex items-center gap-1 transition-colors"
+                                    >
+                                      <MessageCircle className="w-3 h-3 text-[#25D366]" />
+                                      <span>WhatsApp</span>
+                                    </a>
+                                  );
+                                })()}
 
                                 <button
                                   type="button"

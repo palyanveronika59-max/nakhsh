@@ -197,7 +197,7 @@ export function ArmeniaRegionsMap({
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-[#949873] font-medium">
           <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span>Մեծ Հայքի պատմական քարտեզ · Նախշերի երկրամասեր</span>
+          <span>Մեծ Հայքի քարտեզ</span>
         </div>
 
         {selectedRegion ? (
@@ -207,11 +207,11 @@ export function ArmeniaRegionsMap({
             className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-[#7C1524]/35 hover:bg-[#7C1524]/55 border border-[#7C1524] text-[10px] sm:text-[11px] font-medium text-[#EFE4CE] inline-flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-            <span>Ցուցադրել բոլոր շրջանները</span>
+            <span>Բոլորը</span>
           </button>
         ) : (
           <span className="text-[10px] sm:text-[11px] text-[#B8ACA0]">
-            Սեղմեք քարտեզի շրջանի վրա՝ նախշերն ընդգծելու համար
+            Սեղմեք շրջանի վրա
           </span>
         )}
       </div>
@@ -504,12 +504,12 @@ export function ArmeniaRegionsMap({
               ·
             </span>
             <span className="font-mono tabular-nums text-[#949873]">
-              {inspectMatches.length} հասանելի նախշ
+              {inspectMatches.length} նախշ
             </span>
           </div>
         ) : (
           <div className="text-[#B8ACA0]">
-            Ակտիվ նախշի երկրամասը՝{' '}
+            Երկրամաս՝{' '}
             <span className="text-[#EFE4CE] font-medium">
               {activeItem.origin.region}
             </span>
@@ -519,11 +519,11 @@ export function ArmeniaRegionsMap({
         <div className="flex items-center gap-3 sm:gap-4 text-[10px] sm:text-[11px] text-[#B8ACA0]">
           <span className="inline-flex items-center gap-1 sm:gap-1.5">
             <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-xs bg-[#7C1524] border border-[#EFE4CE]" />
-            Ընտրված շրջան
+            Ընտրված
           </span>
           <span className="inline-flex items-center gap-1 sm:gap-1.5">
             <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-xs bg-[#D4AF6A]/65 border border-[#D4AF6A]" />
-            Ակտիվ նախշ
+            Ակտիվ
           </span>
         </div>
       </div>
